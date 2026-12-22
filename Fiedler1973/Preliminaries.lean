@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Matrix.PosDef
 public import Fiedler1973.Defs
 public import Fiedler1973.External.Courant.MinMax
 
@@ -88,6 +90,82 @@ theorem secondSmallestEigenvalue_isLeast [Nontrivial V] {M : Matrix V V ℝ} (hM
   have hxW : x ∈ W V := ⟨hx1, (hW x).1 hxU⟩
   exact ⟨⟨x, hxW, le_antisymm hle (hge x hxW)⟩, by rintro _ ⟨y, hy, rfl⟩; exact hge y hy⟩
 
+/-- `λ₂ yᵀy ≤ yᵀMy` for every vector `y` orthogonal to `e`. -/
+theorem secondSmallestEigenvalue_mul_le [Nontrivial V] {M : Matrix V V ℝ} (hM : M.PosSemidef)
+    (hMe : M *ᵥ 1 = 0) {y : V → ℝ} (hy : y ⬝ᵥ 1 = 0) :
+    secondSmallestEigenvalue hM.isHermitian * (y ⬝ᵥ y) ≤ y ⬝ᵥ M *ᵥ y := by
+  rcases eq_or_ne y 0 with rfl | h0
+  · simp
+  have hpos : 0 < y ⬝ᵥ y := by
+    refine lt_of_le_of_ne (sum_nonneg fun i _ => mul_self_nonneg _) fun h => h0 ?_
+    exact dotProduct_self_eq_zero.1 h.symm
+  have hs : √(y ⬝ᵥ y) * √(y ⬝ᵥ y) = y ⬝ᵥ y := Real.mul_self_sqrt hpos.le
+  have hs0 : √(y ⬝ᵥ y) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
+  have h := (secondSmallestEigenvalue_isLeast hM hMe).2 ⟨(√(y ⬝ᵥ y))⁻¹ • y, ⟨by
+    simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]
+    nth_rw 3 [← hs]
+    field_simp, by simp [smul_dotProduct, hy]⟩, rfl⟩
+  simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at h
+  rwa [← mul_assoc, ← mul_inv, hs, ← div_eq_inv_mul, le_div_iff₀ hpos] at h
+
+/-- `λ₂ (zᵀz - (zᵀe)² / n) ≤ zᵀMz` for every vector `z`, by the preceding inequality for the
+projection `z - (zᵀe / n) e` of `z` on the subspace orthogonal to `e`. -/
+theorem secondSmallestEigenvalue_mul_sub_le [Nontrivial V] {M : Matrix V V ℝ} (hM : M.PosSemidef)
+    (hMe : M *ᵥ 1 = 0) (z : V → ℝ) :
+    secondSmallestEigenvalue hM.isHermitian * (z ⬝ᵥ z - (z ⬝ᵥ 1) ^ 2 / Fintype.card V) ≤
+      z ⬝ᵥ M *ᵥ z := by
+  have hn : (Fintype.card V : ℝ) ≠ 0 := by simp
+  have hone : (1 : V → ℝ) ⬝ᵥ 1 = Fintype.card V := by simp
+  have hez : (1 : V → ℝ) ⬝ᵥ z = z ⬝ᵥ 1 := dotProduct_comm _ _
+  have hMz : (1 : V → ℝ) ⬝ᵥ M *ᵥ z = 0 := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, ← conjTranspose_eq_transpose_of_trivial,
+      hM.isHermitian, hMe, zero_dotProduct]
+  have h := secondSmallestEigenvalue_mul_le hM hMe (y := z - (z ⬝ᵥ 1 / Fintype.card V) • 1) (by
+    rw [sub_dotProduct, smul_dotProduct, hone, smul_eq_mul, div_mul_cancel₀ _ hn, sub_self])
+  simp only [mulVec_sub, mulVec_smul, hMe, smul_zero, sub_zero, sub_dotProduct, dotProduct_sub,
+    smul_dotProduct, dotProduct_smul, smul_eq_mul, hone, hez, hMz, mul_zero] at h
+  refine le_trans (le_of_eq ?_) h
+  field_simp
+  ring
+
+private theorem sub_smul_mulVec [Nonempty V] (M : Matrix V V ℝ) (l : ℝ) (z : V → ℝ) :
+    (M - l • (1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of 1)) *ᵥ z =
+      M *ᵥ z - l • (z - (z ⬝ᵥ 1 / Fintype.card V) • 1) := by
+  have hJ : (Matrix.of 1 : Matrix V V ℝ) *ᵥ z = (z ⬝ᵥ 1) • 1 := by
+    ext i; simp [mulVec, dotProduct]
+  simp only [sub_mulVec, smul_mulVec, one_mulVec, hJ, smul_smul]
+  rw [div_eq_inv_mul]
+
+/-- `M - λ₂ (I - n⁻¹ J)` is positive semidefinite: a vector `z` has the form `c₁ e + c₂ x` with
+`x ∈ W`, and the value of the form at `z` is `c₂² (xᵀMx - λ₂) ≥ 0`. -/
+theorem posSemidef_sub_secondSmallestEigenvalue_smul [Nontrivial V] {M : Matrix V V ℝ}
+    (hM : M.PosSemidef) (hMe : M *ᵥ 1 = 0) :
+    (M - secondSmallestEigenvalue hM.isHermitian •
+      (1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of 1)).PosSemidef := by
+  refine .of_dotProduct_mulVec_nonneg ?_ fun z => ?_
+  · refine hM.isHermitian.sub ?_
+    ext i j
+    simp [Matrix.one_apply, eq_comm]
+  · rw [star_trivial, sub_smul_mulVec, dotProduct_sub, dotProduct_smul, dotProduct_sub,
+      dotProduct_smul, sub_nonneg]
+    refine le_trans (le_of_eq ?_) (secondSmallestEigenvalue_mul_sub_le hM hMe z)
+    simp only [smul_eq_mul]
+    ring
+
+/-- A positive semidefinite matrix `M` with `Me = 0` has an eigenvector in `W` for its second
+smallest eigenvalue: each `x ∈ W` at which `xᵀMx` is least. -/
+theorem exists_eigenvector_secondSmallestEigenvalue [Nontrivial V] {M : Matrix V V ℝ}
+    (hM : M.PosSemidef) (hMe : M *ᵥ 1 = 0) :
+    ∃ x ∈ W V, M *ᵥ x = secondSmallestEigenvalue hM.isHermitian • x := by
+  obtain ⟨⟨x, hx, hmin⟩, -⟩ := secondSmallestEigenvalue_isLeast hM hMe
+  refine ⟨x, hx, ?_⟩
+  simp only at hmin
+  have h0 := (posSemidef_sub_secondSmallestEigenvalue_smul hM hMe).dotProduct_mulVec_zero_iff.1
+    (show star x ⬝ᵥ _ *ᵥ x = 0 by
+      rw [star_trivial, sub_smul_mulVec, hx.2, zero_div, zero_smul, sub_zero, dotProduct_sub,
+        dotProduct_smul, hx.1, hmin, smul_eq_mul, mul_one, sub_self])
+  rwa [sub_smul_mulVec, hx.2, zero_div, zero_smul, sub_zero, sub_eq_zero] at h0
+
 /-- The algebraic connectivity in terms of any instances. -/
 theorem algebraicConnectivity_eq [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     algebraicConnectivity G = secondSmallestEigenvalue (G.isHermitian_lapMatrix ℝ) := by
@@ -111,19 +189,16 @@ theorem dotProduct_lapMatrix_mulVec (G : SimpleGraph V) [DecidableRel G.Adj] (x 
 theorem algebraicConnectivity_mul_le [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj]
     {y : V → ℝ} (hy : y ⬝ᵥ 1 = 0) :
     algebraicConnectivity G * (y ⬝ᵥ y) ≤ y ⬝ᵥ G.lapMatrix ℝ *ᵥ y := by
-  rcases eq_or_ne y 0 with rfl | h0
-  · simp
-  have hpos : 0 < y ⬝ᵥ y := by
-    refine lt_of_le_of_ne (sum_nonneg fun i _ => mul_self_nonneg _) fun h => h0 ?_
-    exact dotProduct_self_eq_zero.1 h.symm
-  have hs : √(y ⬝ᵥ y) * √(y ⬝ᵥ y) = y ⬝ᵥ y := Real.mul_self_sqrt hpos.le
-  have hs0 : √(y ⬝ᵥ y) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
-  have h := (algebraicConnectivity_isLeast G).2 ⟨(√(y ⬝ᵥ y))⁻¹ • y, ⟨by
-    simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]
-    nth_rw 3 [← hs]
-    field_simp, by simp [smul_dotProduct, hy]⟩, rfl⟩
-  simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at h
-  rwa [← mul_assoc, ← mul_inv, hs, ← div_eq_inv_mul, le_div_iff₀ hpos] at h
+  rw [algebraicConnectivity_eq]
+  exact secondSmallestEigenvalue_mul_le (posSemidef_lapMatrix ℝ G)
+    (G.lapMatrix_mulVec_one_eq_zero ℝ) hy
+
+/-- `A(G)` has an eigenvector in `W` for the eigenvalue `a(G)`. -/
+theorem exists_eigenvector [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    ∃ x ∈ W V, G.lapMatrix ℝ *ᵥ x = algebraicConnectivity G • x := by
+  rw [algebraicConnectivity_eq]
+  exact exists_eigenvector_secondSmallestEigenvalue (posSemidef_lapMatrix ℝ G)
+    (G.lapMatrix_mulVec_one_eq_zero ℝ)
 
 /-- `a(G) ≥ 0`. -/
 theorem algebraicConnectivity_nonneg {V : Type*} [Finite V] (G : SimpleGraph V) :
@@ -136,5 +211,40 @@ theorem algebraicConnectivity_nonneg {V : Type*} [Finite V] (G : SimpleGraph V) 
     simpa using (posSemidef_lapMatrix ℝ G).dotProduct_mulVec_nonneg x
   · rw [algebraicConnectivity, dite_eq_right h]
     positivity
+
+/-- `(A(G)x)ᵢ` is the sum of `xᵢ - xⱼ` over the vertices `j` adjacent to `i`. -/
+theorem lapMatrix_mulVec_eq_sum (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → ℝ) (i : V) :
+    (G.lapMatrix ℝ *ᵥ x) i = ∑ j, if G.Adj i j then x i - x j else 0 := by
+  rw [lapMatrix_mulVec_apply', ← sum_filter, neighborFinset_eq_filter]
+
+private theorem algebraicConnectivity_le_of_iso {V V' : Type*} [Fintype V] [Fintype V']
+    [Nontrivial V] [Nontrivial V'] {G : SimpleGraph V} {H : SimpleGraph V'} (e : G ≃g H) :
+    algebraicConnectivity G ≤ algebraicConnectivity H := by
+  classical
+  obtain ⟨⟨y, ⟨hy1, hye⟩, hy⟩, -⟩ := algebraicConnectivity_isLeast H
+  refine (algebraicConnectivity_isLeast G).2 ⟨y ∘ e, ⟨?_, ?_⟩, ?_⟩
+  · rw [← hy1]
+    exact e.toEquiv.sum_comp fun i => y i * y i
+  · rw [← hye]
+    exact e.toEquiv.sum_comp fun i => y i * 1
+  · rw [← hy]
+    simp only [dotProduct_lapMatrix_mulVec]
+    rw [← e.toEquiv.sum_comp]
+    congr 1
+    refine sum_congr rfl fun i _ => ?_
+    rw [← e.toEquiv.sum_comp]
+    exact sum_congr rfl fun j _ => if_congr e.map_adj_iff.symm rfl rfl
+
+/-- Isomorphic graphs have the same algebraic connectivity. -/
+theorem algebraicConnectivity_congr {V V' : Type*} [Finite V] [Finite V'] {G : SimpleGraph V}
+    {H : SimpleGraph V'} (e : G ≃g H) : algebraicConnectivity G = algebraicConnectivity H := by
+  have := Fintype.ofFinite V
+  have := Fintype.ofFinite V'
+  by_cases hV : Nontrivial V
+  · have : Nontrivial V' := e.toEquiv.nontrivial_congr.1 hV
+    exact le_antisymm (algebraicConnectivity_le_of_iso e) (algebraicConnectivity_le_of_iso e.symm)
+  · have hV' : ¬ Nontrivial V' := fun h => hV (e.toEquiv.nontrivial_congr.2 h)
+    simp only [algebraicConnectivity, dite_eq_right hV, dite_eq_right hV',
+      Nat.card_congr e.toEquiv]
 
 end Fiedler1973

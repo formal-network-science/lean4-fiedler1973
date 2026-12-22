@@ -68,7 +68,7 @@ private theorem second_unique {a b a' b' : ℝ} {t t' : Multiset ℝ}
     have h2 : t.filter (· < b) = 0 := Multiset.filter_eq_nil.2 fun c hc => (ht c hc).not_gt
     simp only [Multiset.filter_cons, lt_irrefl, h2, hlt, hab'.trans_lt hlt, ite_true, ite_false,
       Multiset.card_add, Multiset.card_singleton, Multiset.card_zero] at h1
-    split_ifs at h1 <;> · simp at h1; omega
+    split_ifs at h1 <;> simp at h1; omega
   exact le_antisymm (key h hab' ht) (key h.symm hab ht')
 
 /-- **3.4** (`3.4`): `a(G₁ × G₂) = min (a(G₁), a(G₂))`. -/

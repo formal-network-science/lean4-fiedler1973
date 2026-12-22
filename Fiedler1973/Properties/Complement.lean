@@ -1,9 +1,10 @@
 module
 
-public import Fiedler1973.Introduction
+public import Fiedler1973.Properties.Complete
+public import Fiedler1973.Properties.Monotone
 public import Fiedler1973.Properties.Valency
 
-/-! # Section 3: 3.6 and 3.7, the complete graph and the number `b(G)` -/
+/-! # Section 3: 3.7, the number `b(G)` -/
 
 @[expose] public section
 
@@ -12,10 +13,6 @@ open Matrix Finset
 namespace Fiedler1973
 
 variable {V : Type*}
-
-/-- **3.6** (`3.6`): `a(Kₙ) = n` for the complete graph `Kₙ` with `n` vertices. -/
-theorem theorem3_6 [Finite V] : algebraicConnectivity (⊤ : SimpleGraph V) = Nat.card V := by
-  sorry
 
 /-- **Proof of 3.7** (`3.7:sum`): `A(G) + A(Ḡ) = nI - J`. -/
 theorem lapMatrix_add_lapMatrix_compl [Fintype V] [DecidableEq V] (G : SimpleGraph V)
