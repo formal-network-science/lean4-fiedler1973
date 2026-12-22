@@ -112,7 +112,7 @@ def cubeSuccIso (m : ℕ) : cube (m + 1) ≃g (⊤ : SimpleGraph Bool) □ cube 
     · simp [h]
 
 /-- Every vertex of the cube of dimension `m` has valency `m`. -/
-private theorem degree_cube (m : ℕ) (x : Fin m → Bool) : (cube m).degree x = m := by
+theorem degree_cube (m : ℕ) (x : Fin m → Bool) : (cube m).degree x = m := by
   induction m with
   | zero =>
     rw [← card_neighborFinset_eq_degree, card_eq_zero, eq_empty_iff_forall_notMem]
