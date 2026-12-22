@@ -90,23 +90,31 @@ theorem secondSmallestEigenvalue_isLeast [Nontrivial V] {M : Matrix V V ℝ} (hM
   have hxW : x ∈ W V := ⟨hx1, (hW x).1 hxU⟩
   exact ⟨⟨x, hxW, le_antisymm hle (hge x hxW)⟩, by rintro _ ⟨y, hy, rfl⟩; exact hge y hy⟩
 
+omit [DecidableEq V] in
+/-- A nonzero vector `y` orthogonal to `e` is a multiple of a vector `x ∈ W`, and
+`yᵀMy = (yᵀy) xᵀMx`. -/
+theorem exists_mem_W_of_ne_zero {y : V → ℝ} (h0 : y ≠ 0) (hy : y ⬝ᵥ 1 = 0) :
+    0 < y ⬝ᵥ y ∧ ∃ x ∈ W V, ∀ M : Matrix V V ℝ, y ⬝ᵥ M *ᵥ y = (y ⬝ᵥ y) * (x ⬝ᵥ M *ᵥ x) := by
+  have hpos : 0 < y ⬝ᵥ y := by
+    refine lt_of_le_of_ne (sum_nonneg fun i _ => mul_self_nonneg _) fun h => h0 ?_
+    exact dotProduct_self_eq_zero.1 h.symm
+  have hs : √(y ⬝ᵥ y) * √(y ⬝ᵥ y) = y ⬝ᵥ y := Real.mul_self_sqrt hpos.le
+  refine ⟨hpos, (√(y ⬝ᵥ y))⁻¹ • y, ⟨?_, by rw [smul_dotProduct, hy, smul_zero]⟩, fun M => ?_⟩
+  · rw [smul_dotProduct, dotProduct_smul, smul_smul, smul_eq_mul, ← mul_inv, hs,
+      inv_mul_cancel₀ hpos.ne']
+  · rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, smul_eq_mul, ← mul_inv, hs,
+      mul_inv_cancel_left₀ hpos.ne']
+
 /-- `λ₂ yᵀy ≤ yᵀMy` for every vector `y` orthogonal to `e`. -/
 theorem secondSmallestEigenvalue_mul_le [Nontrivial V] {M : Matrix V V ℝ} (hM : M.PosSemidef)
     (hMe : M *ᵥ 1 = 0) {y : V → ℝ} (hy : y ⬝ᵥ 1 = 0) :
     secondSmallestEigenvalue hM.isHermitian * (y ⬝ᵥ y) ≤ y ⬝ᵥ M *ᵥ y := by
   rcases eq_or_ne y 0 with rfl | h0
   · simp
-  have hpos : 0 < y ⬝ᵥ y := by
-    refine lt_of_le_of_ne (sum_nonneg fun i _ => mul_self_nonneg _) fun h => h0 ?_
-    exact dotProduct_self_eq_zero.1 h.symm
-  have hs : √(y ⬝ᵥ y) * √(y ⬝ᵥ y) = y ⬝ᵥ y := Real.mul_self_sqrt hpos.le
-  have hs0 : √(y ⬝ᵥ y) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
-  have h := (secondSmallestEigenvalue_isLeast hM hMe).2 ⟨(√(y ⬝ᵥ y))⁻¹ • y, ⟨by
-    simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]
-    nth_rw 3 [← hs]
-    field_simp, by simp [smul_dotProduct, hy]⟩, rfl⟩
-  simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at h
-  rwa [← mul_assoc, ← mul_inv, hs, ← div_eq_inv_mul, le_div_iff₀ hpos] at h
+  obtain ⟨hpos, x, hx, h⟩ := exists_mem_W_of_ne_zero h0 hy
+  rw [h, mul_comm]
+  exact mul_le_mul_of_nonneg_left ((secondSmallestEigenvalue_isLeast hM hMe).2 ⟨x, hx, rfl⟩)
+    hpos.le
 
 /-- `λ₂ (zᵀz - (zᵀe)² / n) ≤ zᵀMz` for every vector `z`, by the preceding inequality for the
 projection `z - (zᵀe / n) e` of `z` on the subspace orthogonal to `e`. -/

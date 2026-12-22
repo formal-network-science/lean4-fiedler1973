@@ -56,16 +56,28 @@ theorem equation5 [Fintype V] [DecidableEq V] [Nontrivial V] (G : SimpleGraph V)
 theorem le_complementaryConnectivity_mul [Fintype V] [DecidableEq V] [Nontrivial V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {y : V → ℝ} (hy : y ⬝ᵥ 1 = 0) :
     y ⬝ᵥ G.lapMatrix ℝ *ᵥ y ≤ complementaryConnectivity G * (y ⬝ᵥ y) := by
-  have hJ : (Matrix.of 1 : Matrix V V ℝ) *ᵥ y = 0 := by
-    have h1 : (Matrix.of 1 : Matrix V V ℝ) *ᵥ y = (y ⬝ᵥ 1) • 1 := by
-      ext i; simp [mulVec, dotProduct]
-    rw [h1, hy, zero_smul]
-  have h1 := algebraicConnectivity_mul_le Gᶜ hy
-  have h2 : y ⬝ᵥ G.lapMatrix ℝ *ᵥ y + y ⬝ᵥ Gᶜ.lapMatrix ℝ *ᵥ y = Fintype.card V * (y ⬝ᵥ y) := by
-    rw [← dotProduct_add, ← add_mulVec, lapMatrix_add_lapMatrix_compl, sub_mulVec, smul_mulVec,
-      one_mulVec, hJ, sub_zero, dotProduct_smul, smul_eq_mul]
-  rw [complementaryConnectivity, Nat.card_eq_fintype_card, sub_mul]
-  linarith
+  rcases eq_or_ne y 0 with rfl | h0
+  · simp
+  obtain ⟨hpos, x, hx, h⟩ := exists_mem_W_of_ne_zero h0 hy
+  rw [h, mul_comm]
+  exact mul_le_mul_of_nonneg_right ((equation5 G).2 ⟨x, hx, rfl⟩) hpos.le
+
+/-- `b(K₁) = 0`. -/
+theorem complementaryConnectivity_of_subsingleton [Finite V] [Subsingleton V] (G : SimpleGraph V) :
+    complementaryConnectivity G = 0 := by
+  rw [complementaryConnectivity, algebraicConnectivity,
+    dite_eq_right (not_nontrivial_iff_subsingleton.2 inferInstance), sub_self]
+
+/-- `b(G) ≥ 0`. -/
+theorem complementaryConnectivity_nonneg [Finite V] (G : SimpleGraph V) :
+    0 ≤ complementaryConnectivity G := by
+  classical
+  have := Fintype.ofFinite V
+  rcases subsingleton_or_nontrivial V with hV | hV
+  · exact (complementaryConnectivity_of_subsingleton G).ge
+  · obtain ⟨⟨x, -, hx⟩, -⟩ := equation5 G
+    rw [← hx]
+    simpa using (posSemidef_lapMatrix ℝ G).dotProduct_mulVec_nonneg x
 
 /-- The eigenvalues of a matrix are the numbers with a nonzero eigenvector. -/
 theorem mem_spectrum_iff_exists [Fintype V] [DecidableEq V] {M : Matrix V V ℝ} {l : ℝ} :
@@ -86,10 +98,6 @@ theorem theorem3_7_1 [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V
     IsGreatest (spectrum ℝ (G.lapMatrix ℝ)) (complementaryConnectivity G) := by
   by_cases hV : Nontrivial V
   · obtain ⟨x, ⟨hx1, hxe⟩, hx⟩ := exists_eigenvector Gᶜ
-    have hb : 0 ≤ complementaryConnectivity G := by
-      have h1 := le_complementaryConnectivity_mul G hxe
-      rw [hx1, mul_one] at h1
-      exact le_trans (by simpa using (posSemidef_lapMatrix ℝ G).dotProduct_mulVec_nonneg x) h1
     constructor
     · refine mem_spectrum_iff_exists.2 ⟨x, fun h => by simp [h] at hx1, ?_⟩
       have hJ : (Matrix.of 1 : Matrix V V ℝ) *ᵥ x = (x ⬝ᵥ 1) • 1 := by
@@ -100,7 +108,7 @@ theorem theorem3_7_1 [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V
     · intro l hl
       obtain ⟨y, hy0, hy⟩ := mem_spectrum_iff_exists.1 hl
       rcases eq_or_ne l 0 with rfl | hl0
-      · exact hb
+      · exact complementaryConnectivity_nonneg G
       -- an eigenvector for an eigenvalue other than `0` is orthogonal to `e`
       have hye : y ⬝ᵥ 1 = 0 := by
         have h1 : (1 : V → ℝ) ⬝ᵥ G.lapMatrix ℝ *ᵥ y = 0 := by
@@ -115,38 +123,20 @@ theorem theorem3_7_1 [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V
       exact le_of_mul_le_mul_right h1 hpos
   · have : Subsingleton V := not_nontrivial_iff_subsingleton.1 hV
     have hc : Nat.card V = 1 := Nat.card_eq_one_iff_unique.2 ⟨this, ‹_›⟩
-    have hb : complementaryConnectivity G = 0 := by
-      rw [complementaryConnectivity, algebraicConnectivity, dite_eq_right hV, sub_self]
     have h0 : G.lapMatrix ℝ = 0 := by
       ext i j
       have h1 := G.degree_lt_card_verts i
       rw [← Nat.card_eq_fintype_card, hc, Nat.lt_one_iff] at h1
       rw [Subsingleton.elim j i, (lapMatrix_entries G).2, h1]
       simp
-    rw [hb, h0, spectrum.zero_eq]
+    rw [complementaryConnectivity_of_subsingleton, h0, spectrum.zero_eq]
     exact isGreatest_singleton
-
-/-- `b(G) ≥ 0`. -/
-theorem complementaryConnectivity_nonneg [Finite V] (G : SimpleGraph V) :
-    0 ≤ complementaryConnectivity G := by
-  classical
-  have := Fintype.ofFinite V
-  rcases isEmpty_or_nonempty V with hV | hV
-  · rw [complementaryConnectivity, algebraicConnectivity,
-      dite_eq_right (not_nontrivial_iff_subsingleton.2 inferInstance), sub_self]
-  · exact (theorem3_7_1 G).2 (G.zero_mem_spectrum_lapMatrix ℝ)
 
 /-- `b(Kₙ) = n` for `n ≥ 2` (`3.9:complete`). -/
 theorem complementaryConnectivity_top [Finite V] [Nontrivial V] :
     complementaryConnectivity (⊤ : SimpleGraph V) = Nat.card V := by
   rw [complementaryConnectivity, compl_top,
     (algebraicConnectivity_eq_zero_iff _).2 fun h => not_preconnected_bot h.preconnected, sub_zero]
-
-/-- `b(K₁) = 0`. -/
-theorem complementaryConnectivity_of_subsingleton [Finite V] [Subsingleton V] (G : SimpleGraph V) :
-    complementaryConnectivity G = 0 := by
-  rw [complementaryConnectivity, algebraicConnectivity,
-    dite_eq_right (not_nontrivial_iff_subsingleton.2 inferInstance), sub_self]
 
 /-- **3.7, 1°, inequality (6)** (`3.7:6`): `a(G) ≤ b(G)`, with equality if and only if `G` is a
 complete graph or a void graph. -/

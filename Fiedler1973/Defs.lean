@@ -38,9 +38,10 @@ noncomputable def secondSmallestEigenvalue {V : Type*} [Fintype V] [DecidableEq 
 
 open Classical in
 /-- The algebraic connectivity `a(G)`: the second smallest eigenvalue of the Laplacian matrix of
-`G`. The paper defines it for `n ≥ 2` vertices. On one vertex its value here is `1`, the only one
-for which 3.6 holds for `K₁`, and for which `b(K₁) = 1 - a(K₁)` is the largest eigenvalue `0` of
-the matrix of `K₁`, as 3.7 needs when `G` has a component of one vertex. -/
+`G`. The paper defines it for `n ≥ 2` vertices. On `n ≤ 1` vertices its value here is `n`. For
+`n = 1` this is the only value for which 3.6 holds for `K₁`, and for which `b(K₁) = 1 - a(K₁)` is
+the largest eigenvalue `0` of the matrix of `K₁`, as 3.7 needs when `G` has a component of one
+vertex. -/
 noncomputable def algebraicConnectivity {V : Type*} [Finite V] (G : SimpleGraph V) : ℝ :=
   letI := Fintype.ofFinite V
   if _h : Nontrivial V then secondSmallestEigenvalue (G.isHermitian_lapMatrix ℝ) else Nat.card V

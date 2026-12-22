@@ -90,6 +90,7 @@ private theorem edgeConnectivity_bot {V : Type*} [Nontrivial V] :
     simpa using not_preconnected_bot)
   simpa using h
 
+omit [DecidableRel G.Adj] in
 /-- **4.3, the first bound** (`4.3:1`): `a(G) ≥ 2 e(G) (1 - cos (π / n))`. -/
 theorem theorem4_3_first [Nontrivial V] :
     2 * edgeConnectivity G * (1 - cos (π / Fintype.card V)) ≤ algebraicConnectivity G := by

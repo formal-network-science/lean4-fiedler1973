@@ -13,10 +13,11 @@ public import Mathlib.InformationTheory.Hamming
 M. Fiedler, *Algebraic connectivity of graphs*, Czechoslovak Mathematical Journal 23 (98) (1973),
 298–305, <https://doi.org/10.21136/CMJ.1973.101168>.
 
-The numbered results of the paper, with `sorry` proofs, in Mathlib's vocabulary. Graphs are finite
-simple graphs; the matrix `A(G)` is Mathlib's Laplacian matrix `G.lapMatrix ℝ`. Three statements
-exclude a case in which the printed one is false: 3.9 (one vertex of a complete graph), 3.11
-(`p = q = 1`), and the last assertion of 4.3 (`n = 2`). In the table 4.4 the star has at least three
+The numbered results of the paper, the theorem that `a(G) = 0` exactly when `G` is not connected, and
+the remark after 3.5, with `sorry` proofs, in Mathlib's vocabulary. Graphs are finite simple graphs;
+the matrix `A(G)` is Mathlib's Laplacian matrix `G.lapMatrix ℝ`. Three statements exclude a case in
+which the printed one is false: 3.9 (one vertex of a complete graph), 3.11 (`p = q = 1`), and the
+last assertion of 4.3 (`K₂`). In the table 4.4 the star has at least three
 vertices, and the last entry of the cube has `2 ^ m` for the printed `2m`. -/
 
 @[expose] public section
@@ -39,9 +40,10 @@ noncomputable def secondSmallestEigenvalue {V : Type*} [Fintype V] [DecidableEq 
 
 open Classical in
 /-- The algebraic connectivity `a(G)`: the second smallest eigenvalue of the Laplacian matrix of
-`G`. The paper defines it for `n ≥ 2` vertices. On one vertex its value here is `1`, the only one
-for which 3.6 holds for `K₁`, and for which `b(K₁) = 1 - a(K₁)` is the largest eigenvalue `0` of
-the matrix of `K₁`, as 3.7 needs when `G` has a component of one vertex. -/
+`G`. The paper defines it for `n ≥ 2` vertices. On `n ≤ 1` vertices its value here is `n`. For
+`n = 1` this is the only value for which 3.6 holds for `K₁`, and for which `b(K₁) = 1 - a(K₁)` is
+the largest eigenvalue `0` of the matrix of `K₁`, as 3.7 needs when `G` has a component of one
+vertex. -/
 noncomputable def algebraicConnectivity {V : Type*} [Finite V] (G : SimpleGraph V) : ℝ :=
   letI := Fintype.ofFinite V
   if _h : Nontrivial V then secondSmallestEigenvalue (G.isHermitian_lapMatrix ℝ) else Nat.card V
@@ -146,6 +148,14 @@ theorem lemma3_5 {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {M : Mat
 `Me = 0`. -/
 theorem remark3_5 {V : Type*} [Fintype V] [Nonempty V] {M : Matrix V V ℝ} (hM : M.PosSemidef)
     (hMe : M *ᵥ 1 = 0) : 2 * ⨆ i, √(M i i) ≤ ∑ i, √(M i i) := by
+  sorry
+
+/-- **Remark after 3.5, in terms of the graph**:
+`2 max (n vᵢ - (n - 1) a(G))^(1/2) ≤ ∑ (n vᵢ - (n - 1) a(G))^(1/2)`. -/
+theorem remark3_5_graph {V : Type*} [Fintype V] [Nontrivial V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] :
+    2 * ⨆ i, √(Fintype.card V * G.degree i - (Fintype.card V - 1) * algebraicConnectivity G) ≤
+      ∑ i, √(Fintype.card V * G.degree i - (Fintype.card V - 1) * algebraicConnectivity G) := by
   sorry
 
 /-- **3.6**: `a(Kₙ) = n`. -/
@@ -253,9 +263,9 @@ theorem theorem4_3_second {V : Type*} [Fintype V] [Nontrivial V] (G : SimpleGrap
   sorry
 
 /-- **4.3, the comparison of the bounds**: the second bound is better than the first if and only if
-`2 e(G) > q(G)`. The case `n = 2` is excluded: for `K₂`, `2 e(G) > q(G)`, and both bounds are `2`. -/
-theorem theorem4_3_better {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hn : 3 ≤ Fintype.card V) :
+`2 e(G) > q(G)`. The graph `K₂` is excluded: there `2 e(G) > q(G)`, and both bounds are `2`. -/
+theorem theorem4_3_better {V : Type*} [Fintype V] [Nontrivial V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (h : ¬ (Fintype.card V = 2 ∧ G = ⊤)) :
     2 * edgeConnectivity G * (1 - cos (π / Fintype.card V)) <
         C₁ (Fintype.card V) * edgeConnectivity G - C₂ (Fintype.card V) * G.maxDegree ↔
       G.maxDegree < 2 * edgeConnectivity G := by
