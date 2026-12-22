@@ -2,9 +2,9 @@
 
 The results of other works that the paper's proofs use. One directory per source,
 `Fiedler1973/External/<Source>/`, with modules `Fiedler1973.External.<Source>.…`, declarations in
-the namespace `External.<Source>`, and a `README.md` that gives the source, the statement, the
+the namespace `External.<Source>`, and a README that gives the source, the statement, the
 argument that proves it, and how the paper uses it. Each result is stated in its source's terms and
-proved. These modules import Mathlib, `Fiedler1973/Basic/` and the libraries this repository
+proved. These modules import Mathlib, [`Fiedler1973/Basic/`](../Basic) and the libraries this repository
 requires, never the paper's library.
 
 | Directory | Result | Where the paper uses it |

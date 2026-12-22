@@ -131,6 +131,15 @@ theorem theorem4_4_star {V : Type*} [Fintype V] (hn : 3 ≤ Fintype.card V) (r :
     rw [lowerBound_eq_first _ (by omega) (by rw [he]; exact hq), he]
     simp
 
+/-- **4.4, star, for two vertices** (`4.4:star-fails`): the star on two vertices is `K₂`, whose
+algebraic connectivity is `2`, not the `1` of the table. -/
+theorem theorem4_4_star_fails : algebraicConnectivity (starGraph (0 : Fin 2)) ≠ 1 := by
+  have h : starGraph (0 : Fin 2) = ⊤ := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [starGraph_adj]
+  rw [h, theorem3_6]
+  norm_num
+
 /-- **4.4, complete graph** (`4.4:complete`): the values for the complete graph on `n ≥ 2`
 vertices. -/
 theorem theorem4_4_complete {V : Type*} [Fintype V] [Nontrivial V]

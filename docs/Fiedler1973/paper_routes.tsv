@@ -80,6 +80,7 @@ fiedler1972:2	cited	0
 4.4:circuit	example	0
 4.4:star-ev	example	0
 4.4:star	example	0
+4.4:star-fails	counterexample	0
 4.4:complete-ev	example	0
 4.4:complete	example	0
 4.4:cube-ev	example	0

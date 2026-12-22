@@ -190,6 +190,7 @@ meta def paperResults : List (String × Name) :=
    ("4.4:circuit", ``Fiedler1973.theorem4_4_circuit),
    ("4.4:star-ev", ``Fiedler1973.connectivity_starGraph),
    ("4.4:star", ``Fiedler1973.theorem4_4_star),
+   ("4.4:star-fails", ``Fiedler1973.theorem4_4_star_fails),
    ("4.4:complete-ev", ``Fiedler1973.connectivity_top),
    ("4.4:complete", ``Fiedler1973.theorem4_4_complete),
    ("4.4:cube-ev", ``Fiedler1973.connectivity_cube),
