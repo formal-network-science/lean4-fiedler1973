@@ -24,6 +24,32 @@ theorem roots_charpoly_kroneckerSum {A : Matrix m m ℝ} {B : Matrix n n ℝ} (h
     (hB : B.IsHermitian) :
     (A ⊗ₖ (1 : Matrix n n ℝ) + (1 : Matrix m m ℝ) ⊗ₖ B).charpoly.roots =
       (A.charpoly.roots ×ˢ B.charpoly.roots).map fun p => p.1 + p.2 := by
-  sorry
+  set P : Matrix m m ℝ := hA.eigenvectorUnitary.1 with hP
+  set Q : Matrix n n ℝ := hB.eigenvectorUnitary.1 with hQ
+  have hP1 : P * star P = 1 := Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.2
+  have hP2 : star P * P = 1 := Unitary.star_mul_self_of_mem hA.eigenvectorUnitary.2
+  have hQ1 : Q * star Q = 1 := Unitary.mul_star_self_of_mem hB.eigenvectorUnitary.2
+  have hQ2 : star Q * Q = 1 := Unitary.star_mul_self_of_mem hB.eigenvectorUnitary.2
+  have hA' : A = P * diagonal hA.eigenvalues * star P := hA.spectral_theorem
+  have hB' : B = Q * diagonal hB.eigenvalues * star Q := hB.spectral_theorem
+  have h1 : A ⊗ₖ (1 : Matrix n n ℝ) + (1 : Matrix m m ℝ) ⊗ₖ B =
+      P ⊗ₖ Q * diagonal (fun p : m × n => hA.eigenvalues p.1 + hB.eigenvalues p.2) *
+        (star P ⊗ₖ star Q) := by
+    have hd : diagonal (fun p : m × n => hA.eigenvalues p.1 + hB.eigenvalues p.2) =
+        diagonal hA.eigenvalues ⊗ₖ (1 : Matrix n n ℝ) +
+          (1 : Matrix m m ℝ) ⊗ₖ diagonal hB.eigenvalues := by
+      rw [← diagonal_one, ← diagonal_one, diagonal_kronecker_diagonal, diagonal_kronecker_diagonal,
+        diagonal_add]
+      simp
+    rw [hd, mul_add, add_mul, ← mul_kronecker_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
+      ← mul_kronecker_mul, mul_one, mul_one, hP1, hQ1, ← hA', ← hB']
+  rw [h1, charpoly_mul_comm, ← mul_assoc, ← mul_kronecker_mul, hP2, hQ2, one_kronecker_one, one_mul,
+    charpoly_diagonal, hA.roots_charpoly_eq_eigenvalues, hB.roots_charpoly_eq_eigenvalues]
+  have h2 : ∏ p : m × n, (Polynomial.X - Polynomial.C (hA.eigenvalues p.1 + hB.eigenvalues p.2)) =
+      ((Finset.univ.val.map fun p : m × n => hA.eigenvalues p.1 + hB.eigenvalues p.2).map
+        fun a => Polynomial.X - Polynomial.C a).prod := by
+    rw [Multiset.map_map]; rfl
+  rw [h2, Polynomial.roots_multiset_prod_X_sub_C, ← Finset.univ_product_univ, Finset.product_val]
+  simp [SProd.sprod, Multiset.product, Multiset.bind_map, Multiset.map_bind]
 
 end External.MacDuffee1933
