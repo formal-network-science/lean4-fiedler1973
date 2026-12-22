@@ -60,9 +60,9 @@ theorem theorem3_9 [Finite V] (G : SimpleGraph V) {S : Finset V} (hS : G.IsIndep
   classical
   rcases Nat.lt_or_ge (#S) 2 with h | h
   · interval_cases h0 : #S
-    · have h1 : algebraicConnectivity G ≤ algebraicConnectivity (⊤ : SimpleGraph V) :=
-        corollary3_2 le_top
-      rw [theorem3_6] at h1
+    · -- `b(Gᶜ) ≥ 0`
+      have h1 := complementaryConnectivity_nonneg Gᶜ
+      rw [complementaryConnectivity, compl_compl] at h1
       simpa using h1
     · -- two vertices that are not adjacent
       obtain ⟨a, b, hab, hadj⟩ := ne_top_iff_exists_not_adj.1 (hm.resolve_left (by simp))

@@ -1,0 +1,14 @@
+# label	difference	reason
+# The differences between the routes of the paper's proofs (paper_routes.tsv) and of the formal ones
+# that scripts/route_check.py reports, each with its reason. "*" stands for every result.
+#
+*	+intro:entries	The entries of `A(G)` are its definition (p. 298), which the paper uses without a reference.
+*	+sec2:min	That `a(G)` is the minimum of `x^T A(G) x` over `W` is the principle that the paper uses "tacitly" (p. 299).
+*	+sec2:courant	The same principle for a positive semidefinite matrix with zero row sums, used "tacitly" (p. 299).
+3.3:one	+3.6	The paper's `a(G_1)` needs at least two vertices left. When one is left, the convention `a(K_1) = 1` is used, and the inequality is `a(G) <= 2` for the graphs with two vertices, by 3.2 and 3.6.
+3.4	+intro:lambda1	The paper's last step takes one of the two eigenvalues to be `0`: the smallest eigenvalue of each `A(G_i)` is `0` (p. 298).
+3.7:6	+3.6	The paper argues only that equality forces a complete or a void graph. The converse, which its statement includes, is `a(K_n) = n = b(K_n)`.
+3.7:6	+3.9:complete	The converse, as above: `b(K_n) = n`.
+3.7:6	+intro:zero	The converse for a void graph: `a = 0`, since it is not connected.
+3.11	+3.9:complete	The complement of `K_{p,q}` has the components `K_p` and `K_q`, and `b(K_m) = m` is the value that the paper states in the proof of 3.9.
+4.1	+intro:zero	"Since the subgraph `G_2` is not connected, we have by 3.12": the step uses `a(G_2) = 0`, by Section 1.
