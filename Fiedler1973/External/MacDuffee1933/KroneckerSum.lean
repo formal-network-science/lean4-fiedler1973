@@ -6,7 +6,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 /-! # The eigenvalues of a Kronecker sum
 
 The result of the matrix theory that the paper cites from C. C. MacDuffee, *The Theory of Matrices*
-(Springer, Berlin, 1933), in the proof of 3.4. -/
+(Springer, Berlin, 1933), in the proof of 3.4, as "a well known result". The book was not consulted. -/
 
 @[expose] public section
 

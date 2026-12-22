@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Fiedler1973.Introduction.Connected
 public import Fiedler1973.Properties.Complete
 public import Fiedler1973.Properties.Monotone
 public import Fiedler1973.Properties.Valency
@@ -77,7 +78,7 @@ theorem complementaryConnectivity_nonneg [Finite V] (G : SimpleGraph V) :
   · exact (complementaryConnectivity_of_subsingleton G).ge
   · obtain ⟨⟨x, -, hx⟩, -⟩ := equation5 G
     rw [← hx]
-    simpa using (posSemidef_lapMatrix ℝ G).dotProduct_mulVec_nonneg x
+    simpa using (lapMatrix_properties G).2.2.2.dotProduct_mulVec_nonneg x
 
 /-- The eigenvalues of a matrix are the numbers with a nonzero eigenvector. -/
 theorem mem_spectrum_iff_exists [Fintype V] [DecidableEq V] {M : Matrix V V ℝ} {l : ℝ} :
@@ -198,22 +199,50 @@ theorem inequality6 [Finite V] [Nontrivial V] (G : SimpleGraph V) :
     · rw [complementaryConnectivity, compl_bot, theorem3_6, sub_self]
       exact (algebraicConnectivity_eq_zero_iff _).2 fun h => not_preconnected_bot h.preconnected
 
-/-- `A(G)` is the direct sum of the matrices of the components of `G`: at a vertex of the component
-`C`, the vector `A(G)x` has the value of `A(C)y`, where `y` is the restriction of `x` to `C`. -/
+/-- **Proof of 3.7, 2°** (`3.7.2:sum`): `A(G)` is the direct sum of the matrices `A(Gᵢ)` of the
+components of `G`. The rows and columns of the vertices of `Gᵢ` form `A(Gᵢ)`, and the entries at two
+vertices of different components are `0`. -/
+theorem lapMatrix_directSum [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    (∀ (C : G.ConnectedComponent) [Fintype C] [DecidableEq C] [DecidableRel C.toSimpleGraph.Adj],
+      (G.lapMatrix ℝ).submatrix ((↑) : C → V) (↑) = C.toSimpleGraph.lapMatrix ℝ) ∧
+    ∀ i j, G.connectedComponentMk i ≠ G.connectedComponentMk j → G.lapMatrix ℝ i j = 0 := by
+  refine ⟨fun C _ _ _ => ?_, fun i j hij => ?_⟩
+  · ext i j
+    rw [submatrix_apply]
+    rcases eq_or_ne i j with rfl | hij
+    · rw [(lapMatrix_entries G).2, (lapMatrix_entries C.toSimpleGraph).2]
+      congr 1
+      rw [← card_neighborFinset_eq_degree, ← card_neighborFinset_eq_degree]
+      refine (card_nbij (fun k : C => (k : V)) (fun k hk => ?_) (fun _ _ _ _ h => Subtype.ext h)
+        fun k hk => ?_).symm
+      · simp only [mem_coe, mem_neighborFinset] at hk ⊢
+        exact (C.toSimpleGraph_adj i.2 k.2).1 hk
+      · simp only [mem_coe, mem_neighborFinset] at hk
+        have hkC : k ∈ C.supp := C.mem_supp_of_adj_mem_supp i.2 hk
+        refine ⟨⟨k, hkC⟩, ?_, rfl⟩
+        simp only [mem_coe, mem_neighborFinset]
+        exact (C.toSimpleGraph_adj i.2 hkC).2 hk
+    · rw [(lapMatrix_entries G).1 i j fun h => hij (Subtype.ext h),
+        (lapMatrix_entries C.toSimpleGraph).1 i j hij]
+      exact if_congr (C.toSimpleGraph_adj i.2 j.2).symm rfl rfl
+  · rw [(lapMatrix_entries G).1 i j fun h => hij (h ▸ rfl), ite_eq_right]
+    exact fun h => hij (ConnectedComponent.sound h.reachable)
+
+/-- At a vertex of the component `C`, the vector `A(G)x` has the value of `A(C)y`, where `y` is the
+restriction of `x` to `C`. -/
 private theorem lapMatrix_mulVec_component [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (C : G.ConnectedComponent) [Fintype C] [DecidableEq C]
     [DecidableRel C.toSimpleGraph.Adj] (x : V → ℝ) (i : C) :
     (C.toSimpleGraph.lapMatrix ℝ *ᵥ fun j => x j) i = (G.lapMatrix ℝ *ᵥ x) i := by
   classical
-  rw [lapMatrix_mulVec_eq_sum, lapMatrix_mulVec_eq_sum]
-  have h1 : ∑ j, (if G.Adj i j then x i - x j else 0) =
-      ∑ j with j ∈ C.supp, if G.Adj i j then x i - x j else 0 := by
+  rw [← (lapMatrix_directSum G).1 C, mulVec, mulVec, dotProduct, dotProduct]
+  have h1 : ∑ j, G.lapMatrix ℝ i j * x j = ∑ j with j ∈ C.supp, G.lapMatrix ℝ i j * x j := by
     refine (sum_filter_of_ne fun j _ hj => ?_).symm
-    by_cases h : G.Adj i j
-    · exact C.mem_supp_of_adj_mem_supp i.2 h
-    · simp [h] at hj
+    by_contra h
+    refine hj ?_
+    rw [(lapMatrix_directSum G).2 i j fun h' => h (h'.symm.trans i.2), zero_mul]
   rw [h1, sum_subtype (p := (· ∈ C.supp)) (F := ‹Fintype C›) _ (fun j => by simp)]
-  exact sum_congr (by ext; simp) fun j _ => if_congr (C.toSimpleGraph_adj i.2 j.2) rfl rfl
+  exact sum_congr (by ext; simp) fun j _ => rfl
 
 /-- An eigenvector of the matrix of a component, extended by zero, is an eigenvector of `A(G)`. -/
 private theorem mem_spectrum_component [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -234,13 +263,11 @@ private theorem mem_spectrum_component [Fintype V] [DecidableEq V] (G : SimpleGr
       have hzi : z i = y ⟨i, hi⟩ := dite_eq_left hi
       rw [Pi.smul_apply, Pi.smul_apply, hzi]
     · have hzi : z i = 0 := dite_eq_right hi
-      rw [lapMatrix_mulVec_eq_sum, Pi.smul_apply, hzi, smul_zero]
+      rw [Pi.smul_apply, hzi, smul_zero, mulVec, dotProduct]
       refine sum_eq_zero fun j _ => ?_
-      by_cases h : G.Adj i j
-      · have hj : j ∉ C.supp := fun hj => hi (C.mem_supp_of_adj_mem_supp hj h.symm)
-        have hzj : z j = 0 := dite_eq_right hj
-        simp [hzj]
-      · simp [h]
+      by_cases hj : j ∈ C.supp
+      · rw [(lapMatrix_directSum G).2 i j fun h => hi (h.trans hj), zero_mul]
+      · rw [show z j = 0 from dite_eq_right hj, mul_zero]
 
 /-- **3.7, 2°** (`3.7.2`): `b(G) = max b(Gᵢ)`, where `G₁, …, Gᵣ` are all components of `G`. -/
 theorem theorem3_7_2 [Finite V] [Nonempty V] (G : SimpleGraph V) :
@@ -248,23 +275,23 @@ theorem theorem3_7_2 [Finite V] [Nonempty V] (G : SimpleGraph V) :
       complementaryConnectivity C.toSimpleGraph) (complementaryConnectivity G) := by
   classical
   have := Fintype.ofFinite V
-  constructor
-  · -- an eigenvector of `A(G)` for `b(G)`, restricted to a component on which it is not zero
-    obtain ⟨x, hx0, hx⟩ := mem_spectrum_iff_exists.1 (theorem3_7_1 G).1
-    obtain ⟨i, hi⟩ := Function.ne_iff.1 hx0
-    let C := G.connectedComponentMk i
-    have : Nonempty C := ⟨⟨i, rfl⟩⟩
-    refine ⟨C, le_antisymm ?_ ((theorem3_7_1 C.toSimpleGraph).2 (mem_spectrum_iff_exists.2
-      ⟨fun j => x j, fun h => hi (congrFun h ⟨i, rfl⟩), ?_⟩))⟩
-    · obtain ⟨y, hy0, hy⟩ := mem_spectrum_iff_exists.1 (theorem3_7_1 C.toSimpleGraph).1
-      exact (theorem3_7_1 G).2 (mem_spectrum_component G C hy0 hy)
-    · ext j
-      rw [lapMatrix_mulVec_component, hx]
-      rfl
-  · rintro _ ⟨C, rfl⟩
+  -- an eigenvector of `A(Gᵢ)` for `b(Gᵢ)`, extended by zero
+  have hle (C : G.ConnectedComponent) :
+      complementaryConnectivity C.toSimpleGraph ≤ complementaryConnectivity G := by
     have : Nonempty C := C.nonempty_supp.to_subtype
     obtain ⟨y, hy0, hy⟩ := mem_spectrum_iff_exists.1 (theorem3_7_1 C.toSimpleGraph).1
     exact (theorem3_7_1 G).2 (mem_spectrum_component G C hy0 hy)
+  refine ⟨?_, by rintro _ ⟨C, rfl⟩; exact hle C⟩
+  -- an eigenvector of `A(G)` for `b(G)`, restricted to a component on which it is not zero
+  obtain ⟨x, hx0, hx⟩ := mem_spectrum_iff_exists.1 (theorem3_7_1 G).1
+  obtain ⟨i, hi⟩ := Function.ne_iff.1 hx0
+  let C := G.connectedComponentMk i
+  have : Nonempty C := ⟨⟨i, rfl⟩⟩
+  refine ⟨C, le_antisymm (hle C) ((theorem3_7_1 C.toSimpleGraph).2 (mem_spectrum_iff_exists.2
+    ⟨fun j => x j, fun h => hi (congrFun h ⟨i, rfl⟩), ?_⟩))⟩
+  ext j
+  rw [lapMatrix_mulVec_component, hx]
+  rfl
 
 /-- **3.7, 3°** (`3.7.3`): `b(G₁) ≤ b(G₂)` if `G₁ ⊆ G₂`, that is, `V₁ ⊆ V₂` and `E₁ ⊆ E₂`. -/
 theorem theorem3_7_3 [Finite V] (G₂ : SimpleGraph V) (G₁ : G₂.Subgraph) :

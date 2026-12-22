@@ -64,7 +64,8 @@ import all Fiedler1973.External.Fiedler1972.Bounds
 import all Fiedler1973.External.MacDuffee1933.KroneckerSum
 import all Fiedler1973.External.PerronFrobenius.Simple
 import all Fiedler1973.External.Whitney1932.DisjointPaths
-import all Fiedler1973.Introduction
+import all Fiedler1973.Introduction.Connected
+import all Fiedler1973.Introduction.Matrix
 import all Fiedler1973.Preliminaries
 import all Fiedler1973.Properties.Complement
 import all Fiedler1973.Properties.Complete
@@ -135,6 +136,7 @@ meta def paperResults : List (String × Name) :=
    ("3.1:matrix", ``Fiedler1973.lapMatrix_sup_of_disjoint),
    ("3.1", ``Fiedler1973.theorem3_1),
    ("3.2", ``Fiedler1973.corollary3_2),
+   ("3.3:matrix", ``Fiedler1973.lapMatrix_blocks),
    ("3.3:eigenvector", ``Fiedler1973.lapMatrix_mulVec_extend),
    ("3.3:one", ``Fiedler1973.sub_one_le_algebraicConnectivity_induce),
    ("3.3", ``Fiedler1973.theorem3_3),
@@ -154,6 +156,7 @@ meta def paperResults : List (String × Name) :=
    ("3.7:5", ``Fiedler1973.equation5),
    ("3.7.1", ``Fiedler1973.theorem3_7_1),
    ("3.7:6", ``Fiedler1973.inequality6),
+   ("3.7.2:sum", ``Fiedler1973.lapMatrix_directSum),
    ("3.7.2", ``Fiedler1973.theorem3_7_2),
    ("3.7.3", ``Fiedler1973.theorem3_7_3),
    ("3.7:union", ``Fiedler1973.lapMatrix_sup),

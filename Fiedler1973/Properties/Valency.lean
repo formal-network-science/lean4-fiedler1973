@@ -1,6 +1,6 @@
 module
 
-public import Fiedler1973.Introduction
+public import Fiedler1973.Preliminaries
 
 /-! # Section 3: 3.5, its lemma and the remark after it -/
 
@@ -12,14 +12,53 @@ namespace Fiedler1973
 
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
 
+/-- `λ₂ (zᵀz - (zᵀe)² / n) ≤ zᵀMz` for every vector `z`, by the preceding inequality for the
+projection `z - (zᵀe / n) e` of `z` on the subspace orthogonal to `e`. -/
+private theorem secondSmallestEigenvalue_mul_sub_le {M : Matrix V V ℝ} (hM : M.PosSemidef)
+    (hMe : M *ᵥ 1 = 0) (z : V → ℝ) :
+    secondSmallestEigenvalue hM.isHermitian * (z ⬝ᵥ z - (z ⬝ᵥ 1) ^ 2 / Fintype.card V) ≤
+      z ⬝ᵥ M *ᵥ z := by
+  have hn : (Fintype.card V : ℝ) ≠ 0 := by simp
+  have hone : (1 : V → ℝ) ⬝ᵥ 1 = Fintype.card V := by simp
+  have hez : (1 : V → ℝ) ⬝ᵥ z = z ⬝ᵥ 1 := dotProduct_comm _ _
+  have hMz : (1 : V → ℝ) ⬝ᵥ M *ᵥ z = 0 := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, ← conjTranspose_eq_transpose_of_trivial,
+      hM.isHermitian, hMe, zero_dotProduct]
+  have h := secondSmallestEigenvalue_mul_le hM hMe (y := z - (z ⬝ᵥ 1 / Fintype.card V) • 1) (by
+    rw [sub_dotProduct, smul_dotProduct, hone, smul_eq_mul, div_mul_cancel₀ _ hn, sub_self])
+  simp only [mulVec_sub, mulVec_smul, hMe, smul_zero, sub_zero, sub_dotProduct, dotProduct_sub,
+    smul_dotProduct, dotProduct_smul, smul_eq_mul, hone, hez, hMz, mul_zero] at h
+  refine le_trans (le_of_eq ?_) h
+  field_simp
+  ring
+
+omit [Nontrivial V] in
+private theorem sub_smul_mulVec (M : Matrix V V ℝ) (l : ℝ) (z : V → ℝ) :
+    (M - l • (1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of 1)) *ᵥ z =
+      M *ᵥ z - l • (z - (z ⬝ᵥ 1 / Fintype.card V) • 1) := by
+  have hJ : (Matrix.of 1 : Matrix V V ℝ) *ᵥ z = (z ⬝ᵥ 1) • 1 := by
+    ext i; simp [mulVec, dotProduct]
+  simp only [sub_mulVec, smul_mulVec, one_mulVec, hJ, smul_smul]
+  rw [div_eq_inv_mul]
+
 /-- **Lemma of 3.5, the matrix `M̃`** (`lemma3.5:tilde`): if `M` is positive semidefinite and
-`Me = 0`, then `M̃ = M - λ₂ (I - n⁻¹ J)` is positive semidefinite, and `M̃e = 0`. -/
+`Me = 0`, then `M̃ = M - λ₂ (I - n⁻¹ J)` is positive semidefinite, and `M̃e = 0`. A vector `y` has the
+form `c₁ e + c₂ x` with `x ∈ W`, and `yᵀM̃y = c₂² (xᵀMx - λ₂) ≥ 0`. -/
 theorem posSemidef_tilde {M : Matrix V V ℝ} (hM : M.PosSemidef) (hMe : M *ᵥ 1 = 0) :
     (M - secondSmallestEigenvalue hM.isHermitian •
         (1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of 1)).PosSemidef ∧
       (M - secondSmallestEigenvalue hM.isHermitian •
         (1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of 1)) *ᵥ 1 = 0 := by
-  refine ⟨posSemidef_sub_secondSmallestEigenvalue_smul hM hMe, ?_⟩
+  refine ⟨?_, ?_⟩
+  · refine .of_dotProduct_mulVec_nonneg ?_ fun z => ?_
+    · refine hM.isHermitian.sub ?_
+      ext i j
+      simp [Matrix.one_apply, eq_comm]
+    · rw [star_trivial, sub_smul_mulVec, dotProduct_sub, dotProduct_smul, dotProduct_sub,
+        dotProduct_smul, sub_nonneg]
+      refine le_trans (le_of_eq ?_) (secondSmallestEigenvalue_mul_sub_le hM hMe z)
+      simp only [smul_eq_mul]
+      ring
   have hJ : (Matrix.of 1 : Matrix V V ℝ) *ᵥ 1 = (Fintype.card V : ℝ) • 1 := by
     ext i; simp [mulVec, dotProduct]
   have hn : (Fintype.card V : ℝ) ≠ 0 := by simp
@@ -60,7 +99,7 @@ theorem theorem3_5 (G : SimpleGraph V) [DecidableRel G.Adj] :
   have hn : (1 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.one_lt_card
   constructor
   · rw [algebraicConnectivity_eq]
-    refine (lemma3_5 (posSemidef_lapMatrix ℝ G) (G.lapMatrix_mulVec_one_eq_zero ℝ)).trans ?_
+    refine (lemma3_5 (lapMatrix_properties G).2.2.2 (G.lapMatrix_mulVec_one_eq_zero ℝ)).trans ?_
     obtain ⟨v, hv⟩ := G.exists_minimal_degree_vertex
     refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (by linarith) (by linarith))
     rw [hv, ← (lapMatrix_entries G).2 v]
@@ -135,7 +174,7 @@ theorem remark3_5_graph (G : SimpleGraph V) [DecidableRel G.Adj] :
       ∑ i, √(Fintype.card V * G.degree i - (Fintype.card V - 1) * algebraicConnectivity G) := by
   classical
   have hn : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
-  have h := remark3_5_tilde (posSemidef_lapMatrix ℝ G) (G.lapMatrix_mulVec_one_eq_zero ℝ)
+  have h := remark3_5_tilde (lapMatrix_properties G).2.2.2 (G.lapMatrix_mulVec_one_eq_zero ℝ)
   rw [← algebraicConnectivity_eq] at h
   have hs (i : V) : √(Fintype.card V * G.degree i - (Fintype.card V - 1) * algebraicConnectivity G) =
       √(Fintype.card V) * √(G.lapMatrix ℝ i i - (Fintype.card V - 1) / Fintype.card V *

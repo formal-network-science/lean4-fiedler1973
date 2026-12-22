@@ -1,6 +1,6 @@
 module
 
-public import Fiedler1973.Introduction
+public import Fiedler1973.Preliminaries
 public import Fiedler1973.External.MacDuffee1933.KroneckerSum
 
 /-! # Section 3: 3.4, the product of two graphs -/

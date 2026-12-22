@@ -1,5 +1,6 @@
 module
 
+public import Fiedler1973.Introduction.Connected
 public import Fiedler1973.Connectivity.Basic
 public import Fiedler1973.Properties.Removal
 

@@ -18,12 +18,13 @@ sec2:eigenvector	claim	0
 courant:maximin	cited	0
 courant:minimax	cited	0
 sec2:courant	claim	1	courant:maximin,courant:minimax
-sec2:min	claim	1	sec2:courant
+sec2:min	claim	1	sec2:courant,intro:matrix
 # Section 3, Properties of a(G) (pp. 299-303)
 3.1:matrix	claim	0
 3.1	theorem	1	3.1:matrix,sec2:min
 3.2	corollary	1	3.1
-3.3:eigenvector	claim	0
+3.3:matrix	claim	0
+3.3:eigenvector	claim	1	3.3:matrix
 3.3:one	claim	1	3.3:eigenvector,3.2
 3.3	theorem	1	3.3:one
 3.4:matrix	claim	0
@@ -42,7 +43,9 @@ remark3.5:graph	remark	1	remark3.5:tilde
 3.7:5	equation	1	3.7:sum,3.7:J,sec2:min
 3.7.1	theorem	1	3.7:5
 3.7:6	theorem	1	3.7:5
-3.7.2	theorem	1	3.7.1
+3.7.2:sum	claim	0
+3.7.2	theorem	1	3.7.1,3.7.2:sum
+# The proof announces for 3 and 4 "we shall use (6)" (p. 302), a misprint for (5): (6) is a(G) <= b(G).
 3.7.3	theorem	1	3.7:5
 3.7:union	claim	0
 3.7.4	theorem	1	3.7:5,3.7:union
@@ -59,9 +62,10 @@ remark3.5:graph	remark	1	remark3.5:tilde
 # Section 4, Relations between a(G), e(G) and v(G) (pp. 303-304)
 4.1	theorem	1	3.12
 whitney	cited	0
-4.2:paths	theorem	1	whitney
+# The theorem of Whitney as the paper quotes it, for k = v(G).
+4.2:paths	cited	1	whitney
 4.2	theorem	1	4.2:paths
-4.3:matrix	claim	0
+4.3:matrix	claim	1
 fiedler1972:1	cited	0
 fiedler1972:2	cited	0
 4.3:1	theorem	1	4.3:matrix,fiedler1972:1

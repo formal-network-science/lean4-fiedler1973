@@ -9,9 +9,9 @@ public import Fiedler1973.Basic.Analysis.DiscreteWirtinger
 The theorem of M. Fiedler, *Bounds for eigenvalues of doubly stochastic matrices*, Linear Algebra
 and Its Applications 5 (1972), 299–310, that the paper cites in the proof of 4.3.
 
-The source was not read: the definition of the measure of irreducibility and the first bound agree
+The source was not read. The definition of the measure of irreducibility and the first bound agree
 with their quotation in M. Fiedler, *A minimaximin formula and its application to doubly stochastic
-matrices*, Mat. Čas. 25 (1975), 139–144, and the proof below is not the source's.
+matrices*, Mat. Čas. 25 (1975), 139–144. The proof below is the formalization's own.
 
 There is a unit vector `x` with sum `0` and `1 - σ₂ ≥ ½ ∑ s_ik (x_i - x_k)²`. Its coordinates are
 put in decreasing order, with the differences `d_j = x_j - x_{j+1} ≥ 0`. The expansion of

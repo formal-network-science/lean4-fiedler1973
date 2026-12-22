@@ -1,6 +1,6 @@
 module
 
-public import Fiedler1973.Introduction
+public import Fiedler1973.Preliminaries
 
 /-! # Section 3: 3.6, the complete graph -/
 

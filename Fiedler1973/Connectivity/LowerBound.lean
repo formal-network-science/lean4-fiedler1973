@@ -1,7 +1,7 @@
 module
 
 public import Fiedler1973.Basic.Analysis.Matrix.EigenvaluesOneSub
-public import Fiedler1973.Introduction
+public import Fiedler1973.Preliminaries
 public import Fiedler1973.Connectivity.Edge
 public import Fiedler1973.External.Fiedler1972.Bounds
 
@@ -12,7 +12,7 @@ As printed, the last assertion of 4.3 fails for `K₂` (`theorem4_3_better_fails
 
 @[expose] public section
 
-open Matrix Finset Real SimpleGraph
+open Matrix Finset Module Real SimpleGraph
 
 namespace Fiedler1973
 
@@ -23,6 +23,26 @@ private theorem maxDegree_pos_of_ne_bot {V : Type*} [Fintype V] {G : SimpleGraph
     [DecidableRel G.Adj] (hG : G ≠ ⊥) : 0 < G.maxDegree := by
   obtain ⟨u, w, huw⟩ := ne_bot_iff_exists_adj.1 hG
   exact ((G.degree_pos_iff_exists_adj u).2 ⟨w, huw⟩).trans_le (G.degree_le_maxDegree u)
+
+/-- The largest eigenvalue of a symmetric stochastic matrix `S` is `1`: `xᵀSx ≤ xᵀx` for every vector
+`x`, with equality for `e`. -/
+private theorem largest_eigenvalue_eq_one [DecidableEq V] [Nonempty V] {S : Matrix V V ℝ}
+    (hS : S.IsHermitian) (h0 : ∀ i j, 0 ≤ S i j) (h1 : ∀ i, ∑ j, S i j = 1) :
+    hS.eigenvalues₀ ⟨0, Fintype.card_pos⟩ = 1 := by
+  refine le_antisymm ?_ ?_
+  · obtain ⟨x, -, hx1, hx⟩ := hS.exists_eigenvalues₀_le ⟨0, Fintype.card_pos⟩ ⊤ (by simp)
+    have h2 : 0 ≤ ∑ i, ∑ k, S i k * (x i - x k) ^ 2 :=
+      sum_nonneg fun i _ => sum_nonneg fun k _ => mul_nonneg (h0 i k) (sq_nonneg _)
+    rw [External.Fiedler1972.sum_mul_sub_sq hS h1, hx1] at h2
+    linarith
+  · have hne : (1 : V → ℝ) ≠ 0 := one_ne_zero
+    obtain ⟨x, hx, hx1, hx2⟩ := hS.exists_le_eigenvalues₀ ⟨0, Fintype.card_pos⟩
+      (Submodule.span ℝ {(1 : V → ℝ)}) (by rw [finrank_span_singleton hne])
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
+    have h2 : S *ᵥ (c • 1) = c • 1 := by
+      ext i
+      simp [mulVec, dotProduct, ← sum_mul, h1]
+    rwa [h2, hx1] at hx2
 
 /-- **Proof of 4.3** (`4.3:matrix`): the matrix `S = I - q⁻¹(G) A(G)` is symmetric and stochastic,
 its largest eigenvalue is `σ₁ = 1`, the second largest is `σ₂ = 1 - a(G) / q(G)`, and its measure of
@@ -46,20 +66,18 @@ theorem stochastic_matrix [DecidableEq V] [Nontrivial V] (hG : G ≠ ⊥) :
       (G.maxDegree : ℝ)⁻¹ * if G.Adj i j then 1 else 0 := by
     rw [Matrix.sub_apply, Matrix.smul_apply, (lapMatrix_entries G).1 i j h, one_apply_ne h]
     split_ifs <;> simp
-  refine ⟨hS, fun i j => ?_, fun i => ?_, ?_, ?_, ?_⟩
-  · rcases eq_or_ne i j with rfl | h
+  have hnonneg (i j : V) : 0 ≤ (1 - (G.maxDegree : ℝ)⁻¹ • G.lapMatrix ℝ) i j := by
+    rcases eq_or_ne i j with rfl | h
     · rw [Matrix.sub_apply, Matrix.smul_apply, (lapMatrix_entries G).2, one_apply_eq, smul_eq_mul,
         sub_nonneg, inv_mul_le_iff₀ hq, mul_one]
       exact_mod_cast G.degree_le_maxDegree i
     · rw [hoff i j h]
       positivity
-  · have h1 := (lapMatrix_properties G).2.2.1 i
+  have hrow (i : V) : ∑ j, (1 - (G.maxDegree : ℝ)⁻¹ • G.lapMatrix ℝ) i j = 1 := by
+    have h1 := (lapMatrix_properties G).2.2.1 i
     simp [Matrix.sub_apply, Matrix.smul_apply, sum_sub_distrib, ← mul_sum, h1, Matrix.one_apply]
-  · rw [hL.eigenvalues₀_one_sub_smul (inv_nonneg.2 hq.le) hS]
-    have h1 : (⟨0, Fintype.card_pos⟩ : Fin (Fintype.card V)).rev =
-        ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos one_pos⟩ := by
-      ext; simp [Fin.val_rev]
-    rw [h1, smallest_eigenvalue_eq_zero, mul_zero, sub_zero]
+  refine ⟨hS, hnonneg, hrow, ?_, ?_, ?_⟩
+  · exact largest_eigenvalue_eq_one hS hnonneg hrow
   · rw [hL.eigenvalues₀_one_sub_smul (inv_nonneg.2 hq.le) hS, algebraicConnectivity_eq,
       secondSmallestEigenvalue, div_eq_inv_mul]
     have h1 : (⟨1, Fintype.one_lt_card⟩ : Fin (Fintype.card V)).rev =
