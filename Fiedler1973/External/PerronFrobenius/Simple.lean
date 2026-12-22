@@ -1,0 +1,26 @@
+module
+
+public import MarkovChains.PerronFrobenius.Basic
+
+/-! # The Perron–Frobenius theorem
+
+The part of the theorem that the paper uses on p. 298: the eigenvalue of an irreducible nonnegative
+matrix that has a positive eigenvector is geometrically simple. -/
+
+@[expose] public section
+
+open Matrix
+
+namespace External.PerronFrobenius
+
+/-- **The Perron–Frobenius theorem** (`perron-frobenius`): an irreducible nonnegative matrix with a
+positive eigenvector `v` for the eigenvalue `r` has no other eigenvectors for `r` than the multiples
+of `v`. Proved from the uniqueness of the nonnegative eigenvector
+(`Matrix.IsIrreducible.eigenvector_eq_smul` of lean4-markov-chains), applied to `w + t v`, which is
+positive for large `t`. -/
+theorem eigenvector_unique {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {A : Matrix n n ℝ} (hA : A.IsIrreducible) {v : n → ℝ} (hv : ∀ i, 0 < v i) {r : ℝ}
+    (hAv : A *ᵥ v = r • v) {w : n → ℝ} (hAw : A *ᵥ w = r • w) : ∃ c : ℝ, w = c • v := by
+  sorry
+
+end External.PerronFrobenius

@@ -21,6 +21,18 @@ name = "NetSciSpectral"
 git = "https://github.com/formal-network-science/lean4-netsci-spectral"
 rev = "47635c0c96c55e0e35dde46144939d612b384ef6"
 
+# Perron-Frobenius theory: the largest eigenvalue of an irreducible nonnegative matrix is simple.
+[[require]]
+name = "MarkovChains"
+git = "https://github.com/vltanh/lean4-markov-chains"
+rev = "0b2fef5ed2b7a675eba63ae77f493dd18f78d25d"
+
+# Whitney's theorem on the disjoint paths of a graph with a given vertex connectivity.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "2a214a6b5c78e50ffe3a27f1f8cf0b8bada34a16"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
