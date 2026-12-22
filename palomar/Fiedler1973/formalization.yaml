@@ -1,0 +1,346 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Fiedler 1973: algebraic connectivity of graphs"
+  description: >-
+    A Lean 4 formalization of Miroslav Fiedler, "Algebraic connectivity of graphs" (Czechoslovak Math.
+    J. 23 (98), 298-305, 1973).
+
+
+    The algebraic connectivity a(G) of a finite simple graph G is the second smallest eigenvalue of its
+    Laplacian matrix. Proved: a(G) is zero exactly when G is not connected; it grows with the edges, and
+    removing k vertices lowers it by at most k; its value for a Cartesian product is the smaller of the two;
+    it is at most n/(n-1) times the least valency and, if G is not complete, at most the vertex
+    connectivity; it is at least 2 e(G) (1 - cos(pi/n)), where e(G) is the edge connectivity. The largest
+    eigenvalue is studied through the complement, and a(G), both connectivities and the lower bound are
+    computed for paths, circuits, stars, complete graphs and cubes.
+
+
+    The results from the literature that the proofs use are proved too: the simplicity of the
+    Perron-Frobenius eigenvalue, Courant's theorem, the eigenvalues of a Kronecker sum, Whitney's theorem on
+    disjoint paths and Fiedler's two bounds for symmetric stochastic matrices. The statements that fail as
+    printed in a degenerate case, and a misprinted entry of the last table, are proved in corrected form.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.SP"]
+  msc2020: ["05C50", "05C40", "15A18", "15A42", "15B51"]
+
+sources:
+  - title: "Algebraic connectivity of graphs"
+    authors:
+      - "Miroslav Fiedler"
+    id: "doi:10.21136/CMJ.1973.101168"
+    type: "article"
+    location: "Czechoslovak Mathematical Journal 23 (98), 298-305 (1973)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Bounds for eigenvalues of doubly stochastic matrices"
+    authors:
+      - "Miroslav Fiedler"
+    type: "article"
+    location: "Linear Algebra and its Applications 5, 299-310 (1972)"
+    relationship: "background"
+    note: >-
+      Two lower bounds for 1 - lambda_2 of a symmetric stochastic matrix by its measure of irreducibility,
+      stated as the formalized paper quotes them; the article could not be read. Proved by the formalization's
+      own argument: the coordinates are ordered, and the quadratic form is compared with those of a path and
+      of a circuit.
+  - title: "Congruent graphs and the connectivity of graphs"
+    authors:
+      - "Hassler Whitney"
+    type: "article"
+    location: "American Journal of Mathematics 54, 150-168 (1932)"
+    relationship: "background"
+    note: >-
+      The disjoint paths between two vertices of a graph with a given vertex connectivity, proved from the
+      theorem of Menger type of CSLib Frontier; the article was not consulted.
+  - title: "The Theory of Matrices"
+    authors:
+      - "Cyrus Colton MacDuffee"
+    type: "book"
+    location: "Springer, Berlin (1933)"
+    relationship: "background"
+    note: >-
+      The eigenvalues of a Kronecker sum, proved for real symmetric matrices by diagonalization; the book
+      was not consulted.
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "independent"
+    note: >-
+      Lean 4 (from November 2026), TauCeti/Combinatorics/SimpleGraph/LapMatrix: the algebraic connectivity,
+      with 3.1, 3.2, the first inequality of 3.5, 4.1 and 4.2 of the paper, its positivity for connected
+      graphs, parts of 3.7 and the value for the path. The first bound of 4.3 is in the open pull request 61427. Found after the proofs
+      were written; not used.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4 (December 2026), PaperLib/Combinatorics/SpectralGraph and Graph/LaplacianSpectrum.lean, on Tau
+      Ceti: 3.3 when at least two vertices remain, 3.4, 3.6, 3.11 with the case p = q = 1 apart, parts of 3.7,
+      4.1, 4.2, and the algebraic connectivity of the path, the circuit and the cube. Found after the proofs
+      were written; not used.
+  - id: "https://github.com/LeanPool/lean-pool"
+    relationship: "independent"
+    note: >-
+      Lean 4 (September 2026), LeanPool/ACMax.lean: the algebraic connectivity is at most 2 for the graphs
+      with 2(n - 2) edges. Not used.
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      Mathlib has the Laplacian matrix, its positive semidefiniteness and the dimension of its kernel.
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is stated and proved: Section 1 (the matrix A(G), its
+    factorization, and the characterization of the connected graphs), Section 2, the properties 3.1 to 3.12
+    with the lemma, the remark and the displayed formulas on which they rest, the bounds 4.1 to 4.3 and the
+    table 4.4. The statements that fail as printed in a degenerate case are proved without it, and the
+    misprinted entry of the table is proved in its corrected form. Parts of the paper are formalized
+    elsewhere (related_formalizations); the lemma and the remark of 3.5, part 4 of 3.7, the second bound of 4.3
+    with the comparison of the two bounds, and the column of the bounds in the table 4.4 were not found in
+    another formalization. The results from the literature that the
+    proofs use are proved, with no assumption. Not formalized, since they are no mathematical claims: the
+    remarks on the use of A(G) to count spanning trees and on the work of other authors on the spectra of
+    graphs, and the closing remark on a report by Anderson and Morley.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6", "claude-haiku-5-5"]
+      framework: "Claude Code 2.1.354, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.2
+        (https://github.com/vltanh/formalize-math-paper): a main session that wrote the inventory, the
+        statements and most of the proofs, and sub-agents (10 in all, at most 3 at once): provers for Fiedler's bounds and for
+        the connectivities of the examples, independent reviewers of the statements, of the proofs and of the
+        findings, and searches of the literature.
+      cost:
+        wall_time: "1.1 h elapsed; 1.1 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill. Its
+        rules and the conventions of the collection settled the other choices.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6, wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs, the findings and the
+    literature. Claude Haiku 5.5 read web pages in search of a source. No person has reviewed the proofs. See docs/Fiedler1973/CREDITS.md in the repository at the
+    submitted commit.
+
+fidelity:
+  divergences: >-
+    Readings. Graphs are Mathlib's finite simple graphs, and A(G) is Mathlib's Laplacian matrix. The paper
+    defines a(G) for n >= 2 vertices; here its value for n <= 1 is n, which agrees with 3.6 for one vertex
+    and gives b(K_1) = 0, as 3.7 needs. The other readings are in docs/Fiedler1973/REPORT.md, Section 6.
+
+
+    Statements. 3.9 excludes one vertex of a complete graph (E5), 3.11 excludes p = q = 1 (E6), the last
+    assertion of 4.3 excludes K_2 (E8), and the star of the table 4.4 has at least three vertices (E9): the
+    printed statements are false there. The bound for the cube in the table has 2^m for the printed 2m
+    (E10). Each printed form is refuted by a theorem of the library.
+
+
+    Proofs. Every proof makes the paper's argument where the paper gives one. Arguments are added where the
+    paper has a gap: the graphs that are not connected in Section 1 (E1), the choice of the eigenvector in 3.3
+    (E2), the components with one vertex in part 2 of 3.7 (E3), the converse of the equality case of (6) (E4),
+    the independent sets with at most one vertex in 3.9 (E5), and the void graph in 4.3 (E7). The paper gives no
+    argument for 3.6, the last assertion of 4.3 and the entries of the table 4.4; the proofs of these are the
+    formalization's. The table is in docs/Fiedler1973/REPORT.md, Section 7.
+
+
+    Cited results. The two bounds of Fiedler (1972) are proved by the formalization's own argument, and the
+    results of MacDuffee and Whitney by arguments named in the report, Section 2.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the statements of the library and of the Challenge, against the scan of the paper"
+    - "Claude Opus 5.6 sub-agent: the proofs, against the paper's arguments in the scan"
+    - "Claude Opus 5.6 sub-agent: the report and the README, with the findings and the account of the literature, against the scan, the sources and the Lean code"
+  notes: >-
+    Independent agents checked the statements against the scan of the paper, compared the proofs with the
+    paper's arguments, and checked the findings of the report. No person has reviewed the work.
+
+alignment:
+  namespace: "Fiedler1973Challenge"
+  statements:
+    - source: "Section 1, p. 298"
+      lean: "Fiedler1973Challenge.algebraicConnectivity_eq_zero_iff"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) = 0 if and only if G is not connected"
+    - source: "Section 2, p. 299"
+      lean: "Fiedler1973Challenge.algebraicConnectivity_isLeast"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) as the minimum of the quadratic form over the unit vectors with sum zero"
+    - source: "3.1, p. 299"
+      lean: "Fiedler1973Challenge.theorem3_1"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a is superadditive on edge-disjoint graphs with the same vertices"
+    - source: "3.2, p. 299"
+      lean: "Fiedler1973Challenge.corollary3_2"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a grows with the edges"
+    - source: "3.3, p. 299"
+      lean: "Fiedler1973Challenge.theorem3_3"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "removing k vertices lowers a by at most k"
+    - source: "3.4, p. 300"
+      lean: "Fiedler1973Challenge.theorem3_4"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a of a Cartesian product is the minimum of the two values"
+    - source: "3.5, p. 300"
+      lean: "Fiedler1973Challenge.theorem3_5"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a is at most n/(n-1) times the least valency, and at most 2|E|/(n-1)"
+    - source: "Lemma of 3.5, p. 300"
+      lean: "Fiedler1973Challenge.lemma3_5"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the bound on the second smallest eigenvalue by the least diagonal entry"
+    - source: "Remark after 3.5, pp. 300-301"
+      lean: "Fiedler1973Challenge.remark3_5"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the inequality for the square roots of the diagonal entries"
+    - source: "Remark after 3.5, pp. 300-301"
+      lean: "Fiedler1973Challenge.remark3_5_graph"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the same inequality in terms of the valencies and a(G)"
+    - source: "3.6, p. 301"
+      lean: "Fiedler1973Challenge.theorem3_6"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a of the complete graph is n"
+    - source: "3.7, 1, p. 301"
+      lean: "Fiedler1973Challenge.theorem3_7_1"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "b(G) is the largest eigenvalue of A(G)"
+    - source: "3.7, 1, equation (5), p. 301"
+      lean: "Fiedler1973Challenge.equation5"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "b(G) as the maximum of the quadratic form"
+    - source: "3.7, 1, inequality (6), p. 301"
+      lean: "Fiedler1973Challenge.inequality6"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) is at most b(G), with equality exactly for the complete and the void graphs"
+    - source: "3.7, 2, p. 301"
+      lean: "Fiedler1973Challenge.theorem3_7_2"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "b(G) is the maximum of b over the components"
+    - source: "3.7, 3, p. 302"
+      lean: "Fiedler1973Challenge.theorem3_7_3"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "b grows with the graph"
+    - source: "3.7, 4, p. 302"
+      lean: "Fiedler1973Challenge.theorem3_7_4"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the bound for b of a union"
+    - source: "3.7, 5, p. 302"
+      lean: "Fiedler1973Challenge.theorem3_7_5"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "bounds for b by the largest valency"
+    - source: "3.8, p. 303"
+      lean: "Fiedler1973Challenge.theorem3_8"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a lower bound for a by the least valency"
+    - source: "3.9, p. 303"
+      lean: "Fiedler1973Challenge.theorem3_9"
+      module: "Fiedler1973.Challenge"
+      status: "proved, corrected"
+      note: "an independent set of m vertices gives a(G) at most n - m; one vertex of a complete graph is excluded (E5)"
+    - source: "3.10, p. 303"
+      lean: "Fiedler1973Challenge.theorem3_10"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) is at most n - 2 if G is not complete"
+    - source: "3.11, p. 303"
+      lean: "Fiedler1973Challenge.theorem3_11"
+      module: "Fiedler1973.Challenge"
+      status: "proved, corrected"
+      note: "a of the complete bipartite graph is min(p, q); p = q = 1 is excluded (E6)"
+    - source: "3.12, p. 303"
+      lean: "Fiedler1973Challenge.theorem3_12"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the bound for a decomposition of the set of vertices"
+    - source: "4.1, p. 303"
+      lean: "Fiedler1973Challenge.theorem4_1"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) is at most the vertex connectivity if G is not complete"
+    - source: "4.2, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_2"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the vertex connectivity is at most the edge connectivity"
+    - source: "4.3, first bound, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_3_first"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a(G) is at least 2 e(G) (1 - cos(pi/n))"
+    - source: "4.3, second bound, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_3_second"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "the bound with e(G) and the largest valency q(G)"
+    - source: "4.3, last assertion, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_3_better"
+      module: "Fiedler1973.Challenge"
+      status: "proved, corrected"
+      note: "the second bound is better exactly when 2 e(G) > q(G); K_2 is excluded (E8)"
+    - source: "4.4, path, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_4_path"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a, e, v and the bound of 4.3"
+    - source: "4.4, circuit, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_4_circuit"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a, e, v and the bound of 4.3"
+    - source: "4.4, star, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_4_star"
+      module: "Fiedler1973.Challenge"
+      status: "proved, corrected"
+      note: "a, e, v and the bound of 4.3, for n at least 3 (E9)"
+    - source: "4.4, complete graph, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_4_complete"
+      module: "Fiedler1973.Challenge"
+      status: "proved"
+      note: "a, e, v and the bound of 4.3"
+    - source: "4.4, cube, p. 304"
+      lean: "Fiedler1973Challenge.theorem4_4_cube"
+      module: "Fiedler1973.Challenge"
+      status: "proved, corrected"
+      note: "a, e, v and the bound of 4.3, with 2^m for the printed 2m (E10)"
+
+acknowledgements: >-
+  Mathlib (graphs, Laplacian matrices, the spectral theorem). MarkovChains, for the theorem of Perron and
+  Frobenius. CSLib Frontier, for maximal flows and minimal cuts. The libraries of the collection,
+  NetworkScience and NetSciSpectral.
